@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stayora — Escape to Paradise</title>
+  <meta name="description" content="Stayora — a premium luxury resort. Elegant rooms, curated experiences, world-class facilities. Book your stay." />
+  <meta property="og:title" content="Stayora — Escape to Paradise" />
+  <meta property="og:description" content="Relax. Reconnect. Rejuvenate. A premium tropical resort designed for serene luxury stays." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="home" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark">
+      <span class="loader-circle"></span>
+      <span class="loader-text">STAYORA</span>
+    </div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <img src="https://images.unsplash.com/photo-1571896349842-33c89424de2d?auto=format&fit=crop&w=2000&q=80" alt="Tropical resort infinity pool overlooking the ocean at sunset" fetchpriority="high" decoding="async" />
+      <div class="hero-overlay"></div>
+    </div>
+    <div class="hero-content container">
+      <span class="hero-label">Welcome to Stayora</span>
+      <h1 class="hero-heading">
+        <span class="word"><span class="word-inner">Escape</span></span>
+        <span class="word"><span class="word-inner">to</span></span>
+        <span class="word"><span class="word-inner">Paradise</span></span>
+      </h1>
+      <p class="hero-supporting">Relax. Reconnect. Rejuvenate.</p>
+      <div class="hero-cta-row">
+        <a href="rooms.html" class="hero-cta">Explore Resort
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+        </a>
+        <a href="#featured-rooms" class="hero-cta-secondary">Discover Our Rooms</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- BOOKING BAR -->
+  <section class="booking-bar-wrap" aria-label="Check room availability">
+    <div class="container">
+      <form class="booking-bar" id="bookingForm" novalidate>
+        <div class="bf-field">
+          <label for="checkIn">Check-in</label>
+          <input type="date" id="checkIn" required />
+        </div>
+        <div class="bf-field">
+          <label for="checkOut">Check-out</label>
+          <input type="date" id="checkOut" required />
+        </div>
+        <div class="bf-field">
+          <label for="adults">Adults</label>
+          <select id="adults"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
+        </div>
+        <div class="bf-field">
+          <label for="children">Children</label>
+          <select id="children"><option selected>0</option><option>1</option><option>2</option><option>3</option></select>
+        </div>
+        <div class="bf-field bf-field-wide">
+          <label for="category">Room Category</label>
+          <select id="category">
+            <option value="">Any category</option>
+            <option value="deluxe">Deluxe Room</option>
+            <option value="suite">Premium Suite</option>
+            <option value="villa">Royal Villa</option>
+          </select>
+        </div>
+        <button type="submit" class="bf-submit" id="checkBtn">
+          <span class="bf-submit-text">Check Availability</span>
+          <span class="bf-spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+      <div class="booking-error" id="bookingError" role="alert"></div>
+      <div class="booking-result" id="bookingResult" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- FEATURED ROOMS -->
+  <section class="section" id="featured-rooms">
+    <div class="container">
+      <div class="section-head animate-on-scroll">
+        <span class="section-label">Our Rooms</span>
+        <h2 class="section-heading">Luxurious Stays, Unforgettable Memories</h2>
+        <p class="section-sub">Choose from our thoughtfully designed rooms and suites, each offering comfort, elegance and beautiful views of the resort.</p>
+      </div>
+      <div class="rooms-grid" id="featuredRoomsGrid"></div>
+      <div style="text-align:center;margin-top:48px">
+        <a href="rooms.html" class="btn-outline">View All Rooms</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIENCES PREVIEW -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="split">
+        <div class="split-media image-wrapper animate-on-scroll">
+          <div class="image-skeleton" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80" alt="Guest kayaking through clear turquoise waters" loading="lazy" decoding="async" />
+        </div>
+        <div class="split-body animate-on-scroll">
+          <span class="section-label">Experiences</span>
+          <h2 class="section-heading" style="margin-bottom:20px">Unforgettable Activities</h2>
+          <p class="split-lead">Days at Stayora are yours to shape. Whether you seek thrill or stillness, the island offers a curated rhythm for every kind of traveller.</p>
+          <ul class="feature-list" style="margin-bottom:28px">
+            <li><span class="feature-icon">🌊</span><div><strong>Water Sports</strong><span>Jet-skiing, parasailing and paddle-boarding.</span></div></li>
+            <li><span class="feature-icon">🛶</span><div><strong>Kayaking</strong><span>Guided sunrise and sunset kayak trails.</span></div></li>
+            <li><span class="feature-icon">🐠</span><div><strong>Snorkelling</strong><span>Discover coral gardens with our dive team.</span></div></li>
+            <li><span class="feature-icon">⛵</span><div><strong>Sunset Cruises</strong><span>Private catamaran sailings with champagne.</span></div></li>
+          </ul>
+          <a href="experiences.html" class="btn-outline">Explore Experiences</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FACILITIES PREVIEW -->
+  <section class="section">
+    <div class="container">
+      <div class="split split-reverse">
+        <div class="split-body animate-on-scroll">
+          <span class="section-label">Our Facilities</span>
+          <h2 class="section-heading" style="margin-bottom:20px">World-Class Facilities</h2>
+          <p class="split-lead">Every detail of Stayora is designed to slow you down. From sunrise yoga on the terrace to candlelit dinners by the water, our facilities are here whenever you are ready.</p>
+          <ul class="feature-list" style="margin-bottom:28px">
+            <li><span class="feature-icon">🏊</span><div><strong>Swimming Pool</strong><span>Infinity pool &amp; adults-only lap pool</span></div></li>
+            <li><span class="feature-icon">💆</span><div><strong>Spa &amp; Wellness</strong><span>Signature treatments &amp; yoga pavilion</span></div></li>
+            <li><span class="feature-icon">🍽️</span><div><strong>Restaurant</strong><span>Three dining venues, local and global</span></div></li>
+            <li><span class="feature-icon">🏋️</span><div><strong>Fitness Centre</strong><span>24-hour access, sea-view studio</span></div></li>
+          </ul>
+          <a href="facilities.html" class="btn-outline">Discover Facilities</a>
+        </div>
+        <div class="split-media image-wrapper animate-on-scroll">
+          <div class="image-skeleton" aria-hidden="true"></div>
+          <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=1200&q=80" alt="Resort swimming pool surrounded by palm trees" loading="lazy" decoding="async" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY PREVIEW -->
+  <section class="section section-alt">
+    <div class="container">
+      <div class="section-head animate-on-scroll">
+        <span class="section-label">Our Gallery</span>
+        <h2 class="section-heading">A Glimpse of Paradise</h2>
+      </div>
+      <div class="gallery-preview" id="galleryPreview"></div>
+      <div style="text-align:center;margin-top:48px">
+        <a href="gallery.html" class="btn-outline">View Full Gallery</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- REVIEWS -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head animate-on-scroll">
+        <span class="section-label">Guest Reviews</span>
+        <h2 class="section-heading">What Our Guests Say</h2>
+      </div>
+      <div class="reviews-grid" id="reviewsGrid"></div>
+      <p class="reviews-note">Demo testimonials shown for layout purposes — not verified customer reviews.</p>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section class="cta-final">
+    <div class="cta-bg image-wrapper">
+      <div class="image-skeleton" aria-hidden="true"></div>
+      <img src="https://images.unsplash.com/photo-1505228395891-9a51e7e86bf6?auto=format&fit=crop&w=2000&q=80" alt="Golden sunset over the beach at Stayora Resort" loading="lazy" decoding="async" />
+    </div>
+    <div class="cta-overlay"></div>
+    <div class="cta-content">
+      <h2>Your Dream Getaway Awaits</h2>
+      <p>Experience the comfort, beauty and tranquillity of Stayora.</p>
+      <a href="booking.html" class="btn-ivory">Book Your Stay</a>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <!-- ROOM MODAL -->
+  <div class="modal-overlay" id="roomModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true">
+      <button class="modal-close" id="roomModalClose" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="modal-body" id="roomModalBody"></div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX -->
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <img id="lightboxImage" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    // Home page renders
+    document.addEventListener('DOMContentLoaded', () => {
+      // Featured rooms
+      const roomsGrid = document.getElementById('featuredRoomsGrid');
+      if (roomsGrid) {
+        roomsGrid.innerHTML = STAYORA.rooms.map(r => `
+          <article class="room-card animate-on-scroll">
+            <div class="room-card-media image-wrapper">
+              <div class="image-skeleton" aria-hidden="true"></div>
+              <img src="${r.images[0]}" alt="${r.name}" loading="lazy" decoding="async" />
+            </div>
+            <div class="room-card-body">
+              <h3 class="room-card-name">${r.name}</h3>
+              <p class="room-card-desc">${r.short}</p>
+              <div class="room-card-foot">
+                <div class="room-card-price">₹${r.price.toLocaleString('en-IN')}<span>/ night</span></div>
+                <a href="room.html?slug=${r.slug}" class="room-card-link">View Details</a>
+              </div>
+            </div>
+          </article>
+        `).join('');
+        // trigger animations & image wiring
+        roomsGrid.querySelectorAll('.animate-on-scroll').forEach((el, i) => {
+          el.classList.add('delay-' + (i % 3 + 1));
+        });
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        roomsGrid.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+        roomsGrid.querySelectorAll('.image-wrapper').forEach(w => {
+          const img = w.querySelector('img');
+          if (img.complete && img.naturalWidth > 0) w.classList.add('is-loaded');
+          else { img.addEventListener('load', () => w.classList.add('is-loaded'), { once: true }); img.addEventListener('error', () => w.classList.add('is-error'), { once: true }); }
+        });
+      }
+
+      // Gallery preview (4 items)
+      const gp = document.getElementById('galleryPreview');
+      if (gp) {
+        const items = STAYORA.gallery.slice(0, 4).map((g, i) => ({ ...g, cls: '' }));
+        gp.innerHTML = items.map((g, i) => `
+          <div class="gallery-item image-wrapper animate-on-scroll delay-${i + 1}" data-index="${i}" role="button" tabindex="0" aria-label="Open image ${i + 1}">
+            <div class="image-skeleton" aria-hidden="true"></div>
+            <img src="${g.src}" alt="${g.alt}" loading="lazy" decoding="async" />
+          </div>
+        `).join('');
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        gp.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+        gp.querySelectorAll('.image-wrapper').forEach(w => {
+          const img = w.querySelector('img');
+          if (img.complete && img.naturalWidth > 0) w.classList.add('is-loaded');
+          else { img.addEventListener('load', () => w.classList.add('is-loaded'), { once: true }); img.addEventListener('error', () => w.classList.add('is-error'), { once: true }); }
+        });
+        gp.addEventListener('click', e => {
+          const it = e.target.closest('.gallery-item');
+          if (it && window.__stayoraLightbox) window.__stayoraLightbox.open(parseInt(it.dataset.index, 10), items);
+        });
+      }
+
+      // Reviews
+      const rg = document.getElementById('reviewsGrid');
+      if (rg) {
+        rg.innerHTML = STAYORA.reviews.map((r, i) => `
+          <article class="review-card animate-on-scroll delay-${i + 1}">
+            <div class="review-stars" aria-label="${r.rating} out of 5 stars">
+              ${Array.from({ length: 5 }).map((_, idx) => `
+                <svg viewBox="0 0 24 24" fill="${idx < r.rating ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+              `).join('')}
+            </div>
+            <p class="review-text">“${r.text}”</p>
+            <div class="review-author">
+              <div class="review-avatar" aria-hidden="true">${r.name.split(' ').map(w => w[0]).slice(0, 2).join('')}</div>
+              <div><div class="review-name">${r.name}</div><div class="review-meta">${r.meta}</div></div>
+            </div>
+          </article>
+        `).join('');
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        rg.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+      }
+    });
+  </script>
+</body>
+</html>

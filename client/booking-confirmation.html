@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking Confirmation — Stayora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="booking" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <section class="confirmation-page container">
+    <div class="confirmation-card" id="confirmationCard"></div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      let data = null;
+      try { data = JSON.parse(sessionStorage.getItem('stayoraBooking') || 'null'); } catch (e) {}
+
+      const card = document.getElementById('confirmationCard');
+      if (!data) {
+        card.innerHTML = `
+          <div class="confirmation-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <h1 class="confirmation-title">No booking to show</h1>
+          <p class="confirmation-sub">We couldn't find a recent booking request.</p>
+          <div class="confirmation-actions">
+            <a href="booking.html" class="btn-primary">Start a booking</a>
+            <a href="index.html" class="btn-outline">Back to home</a>
+          </div>
+        `;
+        return;
+      }
+
+      const room = DB.publicRoom(data.roomId);
+      const nights = data.checkIn && data.checkOut
+        ? Math.max(1, Math.round((new Date(data.checkOut) - new Date(data.checkIn)) / 86400000)) : 0;
+      const total = room ? room.price * nights : 0;
+
+      card.innerHTML = `
+        <div class="confirmation-icon">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h1 class="confirmation-title">Your request has been received</h1>
+        <p class="confirmation-sub">Our team will review and confirm your stay shortly. You'll receive an email once it's approved.</p>
+
+        <div class="confirmation-ref">
+          <div class="confirmation-ref-label">Reference</div>
+          <div class="confirmation-ref-value">${data.reference}</div>
+        </div>
+
+        <div class="confirmation-details">
+          <div class="confirmation-row"><span>Status</span><span>Pending approval</span></div>
+          <div class="confirmation-row"><span>Guest</span><span>${data.guestName}</span></div>
+          <div class="confirmation-row"><span>Room</span><span>${room ? room.name : '—'}</span></div>
+          <div class="confirmation-row"><span>Check-in</span><span>${data.checkIn ? new Date(data.checkIn).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}</span></div>
+          <div class="confirmation-row"><span>Check-out</span><span>${data.checkOut ? new Date(data.checkOut).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) : '—'}</span></div>
+          <div class="confirmation-row"><span>Guests</span><span>${data.adults} adults${data.children!=='0'?', '+data.children+' children':''}</span></div>
+          <div class="confirmation-row"><span>Estimated total</span><span>₹${total.toLocaleString('en-IN')}</span></div>
+        </div>
+
+        <div class="demo-note" style="text-align:left">Your request is saved locally for the demo. It is not confirmed and no email has been sent.</div>
+
+        <div class="confirmation-actions">
+          <a href="index.html" class="btn-primary">Back to home</a>
+          <a href="rooms.html" class="btn-outline">Browse rooms</a>
+        </div>
+      `;
+    });
+  </script>
+</body>
+</html>

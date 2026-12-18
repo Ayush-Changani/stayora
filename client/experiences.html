@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiences — Stayora</title>
+  <meta name="description" content="Curated experiences at Stayora — water sports, kayaking, snorkelling, sunset cruises and island exploration." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="experiences" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=2000&q=80" alt="Kayaking on clear turquoise water" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="page-hero-content container">
+      <span class="page-hero-label">Experiences</span>
+      <h1 class="page-hero-heading">Experiences Beyond the Ordinary</h1>
+      <p class="page-hero-sub">Discover unforgettable moments, from peaceful escapes to exciting adventures.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="experienceRows"></div>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <div class="cta-bg image-wrapper">
+      <div class="image-skeleton" aria-hidden="true"></div>
+      <img src="https://images.unsplash.com/photo-1505228395891-9a51e7e86bf6?auto=format&fit=crop&w=2000&q=80" alt="Sunset at Stayora" loading="lazy" decoding="async" />
+    </div>
+    <div class="cta-overlay"></div>
+    <div class="cta-content">
+      <h2>Make Your Stay Unforgettable</h2>
+      <p>Let us arrange every experience around your rhythm.</p>
+      <a href="booking.html" class="btn-ivory">Book Your Stay</a>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const host = document.getElementById('experienceRows');
+      if (!host) return;
+      host.innerHTML = STAYORA.experiences.map((ex, i) => {
+        const reverse = i % 2 === 1;
+        return `
+          <div style="margin-bottom:80px" class="${reverse ? '' : ''}">
+            <div class="split ${reverse ? 'split-reverse' : ''}">
+              <div class="split-media image-wrapper animate-on-scroll">
+                <div class="image-skeleton" aria-hidden="true"></div>
+                <img src="${ex.img}" alt="${ex.title}" loading="lazy" decoding="async" />
+              </div>
+              <div class="split-body animate-on-scroll">
+                <span class="section-label">${ex.duration}</span>
+                <h2 class="section-heading" style="margin-bottom:16px">${ex.title}</h2>
+                <p class="split-lead">${ex.desc}</p>
+                <a href="contact.html" class="btn-outline">Enquire</a>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      host.querySelectorAll('.animate-on-scroll').forEach(el => {
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        obs.observe(el);
+      });
+      host.querySelectorAll('.image-wrapper').forEach(w => {
+        const img = w.querySelector('img');
+        if (img.complete && img.naturalWidth > 0) w.classList.add('is-loaded');
+        else { img.addEventListener('load', () => w.classList.add('is-loaded'), { once: true }); img.addEventListener('error', () => w.classList.add('is-error'), { once: true }); }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rooms — Stayora</title>
+  <meta name="description"
+    content="Explore Stayora's rooms and suites. Deluxe Room, Premium Suite, Royal Villa — thoughtfully designed accommodation." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body data-page="rooms" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=2000&q=80"
+        alt="Luxury resort room with ocean view" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="page-hero-content container">
+      <span class="page-hero-label">Accommodation</span>
+      <h1 class="page-hero-heading">Find Your Perfect Stay</h1>
+      <p class="page-hero-sub">Thoughtfully designed spaces for comfort, relaxation and unforgettable moments.</p>
+    </div>
+  </section>
+
+  <section class="section" id="roomsSection">
+    <div class="container">
+      <div class="rooms-grid" id="roomsGrid"></div>
+      <nav class="rooms-pagination" id="roomsPagination" aria-label="Rooms pagination"></nav>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <div class="cta-bg image-wrapper">
+      <div class="image-skeleton" aria-hidden="true"></div>
+      <img src="https://images.unsplash.com/photo-1505228395891-9a51e7e86bf6?auto=format&fit=crop&w=2000&q=80"
+        alt="Sunset at Stayora Resort" loading="lazy" decoding="async" />
+    </div>
+    <div class="cta-overlay"></div>
+    <div class="cta-content">
+      <h2>Your Dream Getaway Awaits</h2>
+      <p>Book your stay and experience the luxury you deserve.</p>
+      <a href="booking.html" class="btn-ivory">Book Your Stay</a>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('roomsGrid');
+      const pagination = document.getElementById('roomsPagination');
+      const section = document.getElementById('roomsSection');
+      if (!grid) return;
+
+      const rooms = DB.publicRooms();
+      if (!rooms.length) {
+        grid.innerHTML = '<p class="section-sub">No rooms are currently available.</p>';
+        return;
+      }
+
+      const PER_PAGE = 6;
+      const totalPages = Math.ceil(rooms.length / PER_PAGE);
+      const params = new URLSearchParams(window.location.search);
+      const initialPage = parseInt(params.get('page'), 10);
+      let currentPage = (!isNaN(initialPage) && initialPage >= 1 && initialPage <= totalPages) ? initialPage : 1;
+
+      function renderRooms(shouldScroll) {
+        const start = (currentPage - 1) * PER_PAGE;
+        const pageRooms = rooms.slice(start, start + PER_PAGE);
+
+        grid.innerHTML = pageRooms.map(r => `
+          <article class="room-card animate-on-scroll">
+            <div class="room-card-media image-wrapper">
+              <div class="image-skeleton" aria-hidden="true"></div>
+              <img src="${r.images[0]}" alt="${r.name}" loading="lazy" decoding="async" />
+            </div>
+            <div class="room-card-body">
+              <h3 class="room-card-name">${r.name}</h3>
+              <p class="room-card-desc">${r.short}</p>
+              <div class="room-card-meta">
+                <span>${r.capacity}</span>
+                <span>${r.beds}</span>
+              </div>
+              <div class="room-card-foot">
+                <div class="room-card-price">₹${r.price.toLocaleString('en-IN')}<span>/ night</span></div>
+                <div class="room-card-actions">
+                  <a href="room.html?room=${r.id}" class="room-card-link">View Details</a>
+                  <a href="booking.html?room=${r.id}" class="room-card-book">Book Now</a>
+                </div>
+              </div>
+            </div>
+          </article>
+        `).join('');
+
+        grid.querySelectorAll('.animate-on-scroll').forEach((el, i) => el.classList.add('delay-' + (i % 3 + 1)));
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        grid.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+        grid.querySelectorAll('.image-wrapper').forEach(w => {
+          const img = w.querySelector('img');
+          if (img.complete && img.naturalWidth > 0) w.classList.add('is-loaded');
+          else { img.addEventListener('load', () => w.classList.add('is-loaded'), { once: true }); img.addEventListener('error', () => w.classList.add('is-error'), { once: true }); }
+        });
+
+        renderPagination();
+
+        if (shouldScroll && section) {
+          section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }
+
+      function renderPagination() {
+        if (!pagination) return;
+        if (totalPages <= 1) {
+          pagination.innerHTML = '';
+          return;
+        }
+
+        const start = (currentPage - 1) * PER_PAGE + 1;
+        const end = Math.min(currentPage * PER_PAGE, rooms.length);
+        const pageButtons = Array.from({ length: totalPages }, (_, idx) => {
+          const p = idx + 1;
+          return `<button type="button" class="rooms-page-btn ${p === currentPage ? 'is-active' : ''}" data-page="${p}" aria-current="${p === currentPage ? 'page' : 'false'}">${p}</button>`;
+        }).join('');
+
+        pagination.innerHTML = `
+          <div class="rooms-pagination-info">Showing ${start}–${end} of ${rooms.length} rooms</div>
+          <div class="rooms-pagination-controls">
+            <button type="button" class="rooms-page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? 'disabled' : ''}>Prev</button>
+            ${pageButtons}
+            <button type="button" class="rooms-page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>
+          </div>
+        `;
+      }
+
+      if (pagination) {
+        pagination.addEventListener('click', e => {
+          const btn = e.target.closest('button[data-page]');
+          if (!btn || btn.disabled) return;
+          const nextPage = parseInt(btn.dataset.page, 10);
+          if (isNaN(nextPage) || nextPage < 1 || nextPage > totalPages || nextPage === currentPage) return;
+          currentPage = nextPage;
+          const url = new URL(window.location.href);
+          if (currentPage === 1) url.searchParams.delete('page');
+          else url.searchParams.set('page', currentPage);
+          window.history.replaceState({}, '', url);
+          renderRooms(true);
+        });
+      }
+
+      renderRooms(false);
+    });
+  </script>
+</body>
+
+</html>

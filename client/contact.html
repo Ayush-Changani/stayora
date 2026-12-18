@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — Stayora</title>
+  <meta name="description" content="Get in touch with Stayora. Questions about your stay? Our team is here to help." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="contact" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="https://images.unsplash.com/photo-1520250497591-112f2f40a3f4?auto=format&fit=crop&w=2000&q=80" alt="Stayora resort pathway through palms" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="page-hero-content container">
+      <span class="page-hero-label">Contact Us</span>
+      <h1 class="page-hero-heading">We'd Love to Hear From You</h1>
+      <p class="page-hero-sub">Have a question or need help planning your stay? Our team is here to help.</p>
+    </div>
+  </section>
+
+  <section class="container">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="contact-info-item">
+          <span class="contact-info-icon">📞</span>
+          <div><strong>Phone</strong><span>+91 00000 00000</span></div>
+        </div>
+        <div class="contact-info-item">
+          <span class="contact-info-icon">✉️</span>
+          <div><strong>Email</strong><span>hello@stayora.example</span></div>
+        </div>
+        <div class="contact-info-item">
+          <span class="contact-info-icon">📍</span>
+          <div><strong>Location</strong><span>Stayora Resort, Island Coast</span></div>
+        </div>
+        <div class="contact-info-item">
+          <span class="contact-info-icon">🛎️</span>
+          <div><strong>Reception</strong><span>24 hours · Concierge available</span></div>
+        </div>
+        <div style="padding:24px;background:var(--white);border-radius:var(--radius);margin-top:12px;box-shadow:var(--shadow-sm)">
+          <p style="font-size:.8125rem;color:var(--text-2);font-style:italic">Demo contact details — replace with your real resort info before launch.</p>
+        </div>
+      </div>
+
+      <div class="contact-form-card">
+        <form class="contact-form" id="contactForm" novalidate>
+          <div class="form-row">
+            <div class="field">
+              <label for="cName">Full Name <span class="req">*</span></label>
+              <input type="text" id="cName" name="name" required />
+              <div class="field-error"></div>
+            </div>
+            <div class="field">
+              <label for="cEmail">Email <span class="req">*</span></label>
+              <input type="email" id="cEmail" name="email" required />
+              <div class="field-error"></div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="cPhone">Phone Number</label>
+            <input type="tel" id="cPhone" name="phone" />
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="cSubject">Subject <span class="req">*</span></label>
+            <input type="text" id="cSubject" name="subject" required />
+            <div class="field-error"></div>
+          </div>
+          <div class="field">
+            <label for="cMessage">Message <span class="req">*</span></label>
+            <textarea id="cMessage" name="message" rows="5" required></textarea>
+            <div class="field-error"></div>
+          </div>
+          <button type="submit" class="contact-form-submit" id="contactSubmit">
+            <span class="submit-text">Send Message</span>
+            <span class="bf-spinner" aria-hidden="true"></span>
+          </button>
+          <div id="contactFeedback"></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('contactForm');
+      const btn = document.getElementById('contactSubmit');
+      const feedback = document.getElementById('contactFeedback');
+
+      function err(field, msg) {
+        const f = field.closest('.field');
+        field.classList.add('invalid');
+        const e = f.querySelector('.field-error');
+        e.textContent = msg;
+        e.classList.add('show');
+      }
+      function clear(field) {
+        field.classList.remove('invalid');
+        const e = field.closest('.field').querySelector('.field-error');
+        e.classList.remove('show');
+      }
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        let ok = true;
+        const name = form.name, email = form.email, subject = form.subject, message = form.message;
+        [name, email, subject, message].forEach(clear);
+
+        if (!name.value.trim()) { err(name, 'Please enter your name.'); ok = false; }
+        if (!email.value.trim()) { err(email, 'Please enter your email.'); ok = false; }
+        else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) { err(email, 'Please enter a valid email.'); ok = false; }
+        if (!subject.value.trim()) { err(subject, 'Please enter a subject.'); ok = false; }
+        if (!message.value.trim()) { err(message, 'Please enter a message.'); ok = false; }
+        if (!ok) return;
+
+        btn.disabled = true;
+        btn.classList.add('loading');
+        btn.querySelector('.submit-text').textContent = 'Sending';
+        feedback.innerHTML = '';
+
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.classList.remove('loading');
+          btn.querySelector('.submit-text').textContent = 'Send Message';
+          feedback.innerHTML = '<div class="form-success">Thank you — your message has been received. (Demo only — connect a backend to deliver it.)</div>';
+          form.reset();
+        }, 900);
+      });
+    });
+  </script>
+</body>
+</html>

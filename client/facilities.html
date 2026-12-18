@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facilities — Stayora</title>
+  <meta name="description" content="Stayora facilities — swimming pool, spa &amp; wellness, restaurant, fitness centre, tropical gardens and relaxation areas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="facilities" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?auto=format&fit=crop&w=2000&q=80" alt="Resort pool with palm trees" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="page-hero-content container">
+      <span class="page-hero-label">Facilities</span>
+      <h1 class="page-hero-heading">Everything You Need to Unwind</h1>
+      <p class="page-hero-sub">Thoughtfully curated facilities designed to make every moment comfortable.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div id="facilityRows"></div>
+    </div>
+  </section>
+
+  <section class="cta-final">
+    <div class="cta-bg image-wrapper">
+      <div class="image-skeleton" aria-hidden="true"></div>
+      <img src="https://images.unsplash.com/photo-1505228395891-9a51e7e86bf6?auto=format&fit=crop&w=2000&q=80" alt="Sunset at Stayora" loading="lazy" decoding="async" />
+    </div>
+    <div class="cta-overlay"></div>
+    <div class="cta-content">
+      <h2>Enjoy Every Moment at Stayora</h2>
+      <p>Plan your stay and let us take care of the rest.</p>
+      <a href="booking.html" class="btn-ivory">Plan Your Stay</a>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const host = document.getElementById('facilityRows');
+      if (!host) return;
+      host.innerHTML = STAYORA.facilities.map((f, i) => {
+        const reverse = i % 2 === 1;
+        return `
+          <div style="margin-bottom:80px">
+            <div class="split ${reverse ? 'split-reverse' : ''}">
+              <div class="split-media image-wrapper animate-on-scroll">
+                <div class="image-skeleton" aria-hidden="true"></div>
+                <img src="${f.img}" alt="${f.title}" loading="lazy" decoding="async" />
+              </div>
+              <div class="split-body animate-on-scroll">
+                <span class="section-label">${f.sub}</span>
+                <h2 class="section-heading" style="margin-bottom:16px">${f.title}</h2>
+                <p class="split-lead">${f.desc}</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      host.querySelectorAll('.animate-on-scroll').forEach(el => {
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        obs.observe(el);
+      });
+      host.querySelectorAll('.image-wrapper').forEach(w => {
+        const img = w.querySelector('img');
+        if (img.complete && img.naturalWidth > 0) w.classList.add('is-loaded');
+        else { img.addEventListener('load', () => w.classList.add('is-loaded'), { once: true }); img.addEventListener('error', () => w.classList.add('is-error'), { once: true }); }
+      });
+    });
+  </script>
+</body>
+</html>

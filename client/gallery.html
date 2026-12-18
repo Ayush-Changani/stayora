@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gallery — Stayora</title>
+  <meta name="description" content="Explore the spaces, views and moments at Stayora through our resort photo gallery." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="gallery" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <section class="page-hero">
+    <div class="page-hero-bg">
+      <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=2000&q=80" alt="Golden beach at Stayora" fetchpriority="high" decoding="async" />
+    </div>
+    <div class="page-hero-content container">
+      <span class="page-hero-label">Gallery</span>
+      <h1 class="page-hero-heading">The Beauty of Stayora</h1>
+      <p class="page-hero-sub">Explore the spaces, views and moments that make every stay special.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="gallery-filters" id="galleryFilters">
+        <button class="gallery-filter active" data-filter="all">All</button>
+        <button class="gallery-filter" data-filter="resort">Resort</button>
+        <button class="gallery-filter" data-filter="rooms">Rooms</button>
+        <button class="gallery-filter" data-filter="pool">Pool</button>
+        <button class="gallery-filter" data-filter="dining">Dining</button>
+        <button class="gallery-filter" data-filter="experiences">Experiences</button>
+        <button class="gallery-filter" data-filter="nature">Nature</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <button class="lightbox-close" id="lightboxClose" aria-label="Close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+    <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg></button>
+    <img id="lightboxImage" alt="" />
+    <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg></button>
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const grid = document.getElementById('galleryGrid');
+      const filters = document.getElementById('galleryFilters');
+      let activeFilter = 'all';
+
+      function visibleItems() {
+        return activeFilter === 'all'
+          ? STAYORA.gallery
+          : STAYORA.gallery.filter(g => g.cat === activeFilter);
+      }
+
+      function render() {
+        const items = visibleItems();
+        if (!items.length) {
+          grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--text-2);padding:40px">No images in this category yet.</p>';
+          return;
+        }
+        grid.innerHTML = items.map((g, i) => `
+          <div class="gallery-item image-wrapper ${g.cls} animate-on-scroll" data-index="${i}" role="button" tabindex="0" aria-label="Open image ${i + 1}: ${g.alt}">
+            <div class="image-skeleton" aria-hidden="true"></div>
+            <img src="${g.src}" alt="${g.alt}" loading="lazy" decoding="async" />
+          </div>
+        `).join('');
+        // image wiring
+        grid.querySelectorAll('.image-wrapper').forEach(w => {
+          const img = w.querySelector('img');
+          if (img.complete && img.naturalWidth > 0) w.classList.add('is-loaded');
+          else { img.addEventListener('load', () => w.classList.add('is-loaded'), { once: true }); img.addEventListener('error', () => w.classList.add('is-error'), { once: true }); }
+        });
+        // scroll anims
+        const obs = new IntersectionObserver(entries => {
+          entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in-view'); obs.unobserve(e.target); } });
+        }, { threshold: 0.1 });
+        grid.querySelectorAll('.animate-on-scroll').forEach(el => obs.observe(el));
+        // re-bind lightbox
+        grid.onclick = e => {
+          const it = e.target.closest('.gallery-item');
+          if (it && window.__stayoraLightbox) {
+            window.__stayoraLightbox.open(parseInt(it.dataset.index, 10), items);
+          }
+        };
+      }
+
+      filters.addEventListener('click', e => {
+        const btn = e.target.closest('.gallery-filter');
+        if (!btn) return;
+        filters.querySelectorAll('.gallery-filter').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

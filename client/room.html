@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Room — Stayora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+
+<body data-page="rooms" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <main id="roomContent"></main>
+
+  <div id="site-footer"></div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const roomId = params.get('room') || params.get('slug');
+      const room = DB.publicRoom(roomId) || DB.publicRooms()[0];
+      if (!room) {
+        document.getElementById('roomContent').innerHTML = '<section class="section container"><h1>Room unavailable</h1><p>This room is not currently available.</p></section>';
+        return;
+      }
+
+      document.title = `${room.name} — Stayora`;
+
+      const host = document.getElementById('roomContent');
+      host.innerHTML = `
+        <section class="room-detail-hero container">
+          <div class="room-detail-body" style="padding:0 0 40px;display:block">
+            <span class="section-label">${room.capacity}</span>
+            <h1 class="room-detail-title">${room.name}</h1>
+            <div class="room-detail-gallery">
+              <img src="${room.images[0]}" alt="${room.name}" />
+              <div class="stack">
+                <img src="${room.images[1]}" alt="${room.name} detail" />
+                <img src="${room.images[2]}" alt="${room.name} interior" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="container">
+          <div class="room-detail-body">
+            <div>
+              <p class="room-detail-desc">${room.long}</p>
+              <div class="room-detail-facts">
+                <div><div class="room-detail-fact-label">Capacity</div><div class="room-detail-fact-value">${room.capacity}</div></div>
+                <div><div class="room-detail-fact-label">Beds</div><div class="room-detail-fact-value">${room.beds}</div></div>
+                <div><div class="room-detail-fact-label">Size</div><div class="room-detail-fact-value">${room.size}</div></div>
+                <div><div class="room-detail-fact-label">Price</div><div class="room-detail-fact-value">₹${room.price.toLocaleString('en-IN')} / night</div></div>
+              </div>
+              <h2 style="font-family:var(--serif);font-size:1.5rem;font-weight:500;margin-bottom:18px">Amenities</h2>
+              <div class="room-detail-amenities">
+                ${room.amenities.map(a => `<div class="room-detail-amenity">${a}</div>`).join('')}
+              </div>
+            </div>
+            <aside class="booking-sidebar">
+              <div class="booking-sidebar-card">
+                <div class="booking-sidebar-price">₹${room.price.toLocaleString('en-IN')}<span>/ night</span></div>
+                <div class="booking-sidebar-label">Demo rates — confirm on booking</div>
+                <a href="booking.html?room=${room.id}" class="booking-sidebar-cta">
+                  Book This Room
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </a>
+                <div class="booking-sidebar-note">Bookings are confirmed by our team after review.</div>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        <section class="cta-final">
+          <div class="cta-bg image-wrapper">
+            <div class="image-skeleton" aria-hidden="true"></div>
+            <img src="https://images.unsplash.com/photo-1505228395891-9a51e7e86bf6?auto=format&fit=crop&w=2000&q=80" alt="Sunset at Stayora Resort" loading="lazy" decoding="async" />
+          </div>
+          <div class="cta-overlay"></div>
+          <div class="cta-content">
+            <h2>Make it yours</h2>
+            <p>Reserve the ${room.name} and let us shape the rest.</p>
+            <a href="booking.html?room=${room.id}" class="btn-ivory">Book Your Stay</a>
+          </div>
+        </section>
+      `;
+    });
+  </script>
+</body>
+
+</html>

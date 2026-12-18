@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Booking — Stayora</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body data-page="booking" class="page-transition">
+
+  <div class="page-loader" id="pageLoader" aria-hidden="true">
+    <div class="loader-mark"><span class="loader-circle"></span><span class="loader-text">STAYORA</span></div>
+  </div>
+
+  <div id="site-header"></div>
+
+  <section class="booking-page">
+    <div class="container">
+      <div class="section-head" style="margin-bottom:24px">
+        <span class="section-label">Booking</span>
+        <h1 class="section-heading">Reserve Your Stay</h1>
+        <p class="section-sub">Tell us when, who and where. We confirm every booking by hand.</p>
+      </div>
+
+      <div class="booking-steps" id="bookingSteps"></div>
+
+      <div class="booking-layout">
+        <div class="booking-main" id="bookingMain"></div>
+        <aside class="booking-summary">
+          <div class="booking-summary-card" id="bookingSummary"></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <div id="site-footer"></div>
+
+  <script src="../data.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const state = {
+        step: 1,
+        checkIn: params.get('checkIn') || '',
+        checkOut: params.get('checkOut') || '',
+        adults: params.get('adults') || '2',
+        children: params.get('children') || '0',
+        roomId: params.get('room') || '',
+        guestName: '', guestEmail: '', guestPhone: '', requests: ''
+      };
+
+      // restrict step to 1 for now; expand as demo progresses
+      const stepsEl = document.getElementById('bookingSteps');
+      const main = document.getElementById('bookingMain');
+      const summary = document.getElementById('bookingSummary');
+
+      const STEP_LABELS = ['Stay details', 'Room', 'Guest info', 'Review'];
+
+      function renderSteps() {
+        stepsEl.innerHTML = STEP_LABELS.map((label, i) => {
+          const num = i + 1;
+          const cls = num === state.step ? 'active' : (num < state.step ? 'done' : '');
+          return `<span class="booking-step-pill ${cls}"><span class="booking-step-num">${num}</span><span>${label}</span></span>`;
+        }).join('');
+      }
+
+      function nights() {
+        if (!state.checkIn || !state.checkOut) return 0;
+        return Math.max(0, Math.round((new Date(state.checkOut) - new Date(state.checkIn)) / 86400000));
+      }
+
+      function room() { return DB.publicRoom(state.roomId); }
+
+      function renderSummary() {
+        const r = room();
+        const n = nights();
+        summary.innerHTML = `
+          <h3 class="booking-summary-title">Your stay</h3>
+          ${state.checkIn && state.checkOut ? `
+            <div class="booking-summary-row"><span>Check-in</span><span>${new Date(state.checkIn).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</span></div>
+            <div class="booking-summary-row"><span>Check-out</span><span>${new Date(state.checkOut).toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})}</span></div>
+            <div class="booking-summary-row"><span>Guests</span><span>${state.adults} adult${state.adults==='1'?'':'s'}${state.children!=='0'?`, ${state.children} child${state.children==='1'?'':'ren'}`:''}</span></div>
+            <div class="booking-summary-row"><span>Nights</span><span>${n}</span></div>
+          ` : `<p style="color:var(--text-2);font-size:.875rem;margin-bottom:12px">Pick your dates to see a summary.</p>`}
+          ${r ? `
+            <div class="booking-summary-row"><span>Room</span><span>${r.name}</span></div>
+            <div class="booking-summary-row"><span>Rate</span><span>₹${r.price.toLocaleString('en-IN')} / night</span></div>
+            <div class="booking-summary-total"><span>Estimated total</span><span>₹${(r.price * n).toLocaleString('en-IN')}</span></div>
+          ` : ''}
+          <p style="font-size:.75rem;color:var(--text-2);margin-top:14px">Prices are demo values. Final amount is confirmed on approval.</p>
+        `;
+      }
+
+      function todayISO(offset = 0) {
+        const d = new Date(); d.setDate(d.getDate() + offset);
+        return d.toISOString().split('T')[0];
+      }
+
+      function renderStep1() {
+        main.innerHTML = `
+          <h2 style="font-family:var(--serif);font-size:1.75rem;font-weight:500;margin-bottom:8px">Stay details</h2>
+          <p style="color:var(--text-2);margin-bottom:24px">When would you like to arrive and depart?</p>
+          <div class="form-row">
+            <div class="field">
+              <label for="bCheckIn">Check-in <span class="req">*</span></label>
+              <input type="date" id="bCheckIn" value="${state.checkIn}" min="${todayISO(0)}" />
+              <div class="field-error"></div>
+            </div>
+            <div class="field">
+              <label for="bCheckOut">Check-out <span class="req">*</span></label>
+              <input type="date" id="bCheckOut" value="${state.checkOut}" min="${todayISO(0)}" />
+              <div class="field-error"></div>
+            </div>
+          </div>
+          <div class="form-row" style="margin-top:16px">
+            <div class="field">
+              <label>Adults</label>
+              <select id="bAdults">${[1,2,3,4,5,6].map(n=>`<option value="${n}" ${String(n)===state.adults?'selected':''}>${n}</option>`).join('')}</select>
+            </div>
+            <div class="field">
+              <label>Children</label>
+              <select id="bChildren">${[0,1,2,3].map(n=>`<option value="${n}" ${String(n)===state.children?'selected':''}>${n}</option>`).join('')}</select>
+            </div>
+          </div>
+          <div class="booking-actions">
+            <span></span>
+            <button class="btn-primary" id="nextStep1">Continue</button>
+          </div>
+        `;
+        const ci = document.getElementById('bCheckIn');
+        const co = document.getElementById('bCheckOut');
+        ci.addEventListener('change', () => {
+          if (!ci.value) return;
+          const next = new Date(ci.value); next.setDate(next.getDate() + 1);
+          const minOut = next.toISOString().split('T')[0];
+          co.min = minOut;
+          if (co.value && co.value <= ci.value) co.value = minOut;
+        });
+        document.getElementById('nextStep1').addEventListener('click', () => {
+          state.checkIn = ci.value;
+          state.checkOut = co.value;
+          state.adults = document.getElementById('bAdults').value;
+          state.children = document.getElementById('bChildren').value;
+          if (!state.checkIn || !state.checkOut || state.checkOut <= state.checkIn) {
+            alert('Please choose valid dates.');
+            return;
+          }
+          state.step = 2; render();
+        });
+      }
+
+      function renderStep2() {
+        const n = nights();
+        main.innerHTML = `
+          <h2 style="font-family:var(--serif);font-size:1.75rem;font-weight:500;margin-bottom:8px">Choose your room</h2>
+          <p style="color:var(--text-2);margin-bottom:24px">Select the room category you prefer. Our team confirms availability before booking.</p>
+          <div class="avail-grid">
+            ${DB.publicRooms().map(r => `
+                <div class="avail-card" style="cursor:pointer;${r.id===state.roomId?'border-color:var(--champagne);box-shadow:var(--shadow-md)':''}" data-room="${r.id}">
+                <div class="avail-card-name">${r.name}</div>
+                <div class="avail-card-sub">${r.capacity}</div>
+                <div class="avail-card-sub">${r.beds}</div>
+                <div class="avail-card-price">₹${(r.price*n).toLocaleString('en-IN')}<span>for ${n} night${n>1?'s':''}</span></div>
+                <div class="avail-card-btn" data-select="${r.id}">${r.id===state.roomId?'Selected ✓':'Select'}</div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="booking-actions">
+            <button class="btn-outline" id="backStep2">Back</button>
+            <button class="btn-primary" id="nextStep2" ${state.roomId?'':'disabled style="opacity:.5"'}>Continue</button>
+          </div>
+        `;
+        main.querySelectorAll('[data-select]').forEach(el => {
+          el.addEventListener('click', () => {
+            state.roomId = el.dataset.select;
+            renderStep2();
+            renderSummary();
+          });
+        });
+        document.getElementById('backStep2').addEventListener('click', () => { state.step = 1; render(); });
+        document.getElementById('nextStep2').addEventListener('click', () => {
+          if (!state.roomId) return;
+          state.step = 3; render();
+        });
+      }
+
+      function renderStep3() {
+        main.innerHTML = `
+          <h2 style="font-family:var(--serif);font-size:1.75rem;font-weight:500;margin-bottom:8px">Guest information</h2>
+          <p style="color:var(--text-2);margin-bottom:24px">Who should we contact about this booking?</p>
+          <div class="contact-form" style="gap:16px">
+            <div class="field">
+              <label for="gName">Full Name <span class="req">*</span></label>
+              <input type="text" id="gName" value="${state.guestName}" required />
+              <div class="field-error"></div>
+            </div>
+            <div class="form-row">
+              <div class="field">
+                <label for="gEmail">Email <span class="req">*</span></label>
+                <input type="email" id="gEmail" value="${state.guestEmail}" required />
+                <div class="field-error"></div>
+              </div>
+              <div class="field">
+                <label for="gPhone">Phone <span class="req">*</span></label>
+                <input type="tel" id="gPhone" value="${state.guestPhone}" required />
+                <div class="field-error"></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="gReq">Special requests <span style="color:var(--text-2);font-weight:400;font-size:.8125rem">(optional)</span></label>
+              <textarea id="gReq" rows="3">${state.requests}</textarea>
+            </div>
+          </div>
+          <div class="booking-actions">
+            <button class="btn-outline" id="backStep3">Back</button>
+            <button class="btn-primary" id="nextStep3">Review</button>
+          </div>
+        `;
+        document.getElementById('backStep3').addEventListener('click', () => { state.step = 2; render(); });
+        document.getElementById('nextStep3').addEventListener('click', () => {
+          state.guestName = document.getElementById('gName').value.trim();
+          state.guestEmail = document.getElementById('gEmail').value.trim();
+          state.guestPhone = document.getElementById('gPhone').value.trim();
+          state.requests = document.getElementById('gReq').value.trim();
+          if (!state.guestName || !state.guestEmail || !state.guestPhone) {
+            alert('Please complete all required fields.');
+            return;
+          }
+          state.step = 4; render();
+        });
+      }
+
+      function renderStep4() {
+        const r = room(), n = nights();
+        main.innerHTML = `
+          <h2 style="font-family:var(--serif);font-size:1.75rem;font-weight:500;margin-bottom:8px">Review your request</h2>
+          <p style="color:var(--text-2);margin-bottom:24px">Check the details below before submitting.</p>
+          <div style="background:var(--ivory);border-radius:var(--radius);padding:22px;margin-bottom:24px">
+            <div class="booking-summary-row"><span>Guest</span><span>${state.guestName}</span></div>
+            <div class="booking-summary-row"><span>Email</span><span>${state.guestEmail}</span></div>
+            <div class="booking-summary-row"><span>Phone</span><span>${state.guestPhone}</span></div>
+            <div class="booking-summary-row"><span>Room</span><span>${r ? r.name : '—'}</span></div>
+            <div class="booking-summary-row"><span>Nights</span><span>${n}</span></div>
+            <div class="booking-summary-row"><span>Guests</span><span>${state.adults} adults${state.children!=='0'?', '+state.children+' children':''}</span></div>
+            ${state.requests?`<div class="booking-summary-row"><span>Requests</span><span>${state.requests}</span></div>`:''}
+          </div>
+          <div class="demo-note">This demo saves your request in local storage so it appears in the admin bookings list.</div>
+          <div class="booking-actions">
+            <button class="btn-outline" id="backStep4">Back</button>
+            <button class="btn-primary" id="submitBooking">Submit Request</button>
+          </div>
+        `;
+        document.getElementById('backStep4').addEventListener('click', () => { state.step = 3; render(); });
+        document.getElementById('submitBooking').addEventListener('click', () => {
+          let booking;
+          try {
+            booking = DB.createBooking(state);
+          } catch (error) {
+            alert(error.message);
+            return;
+          }
+          try {
+            sessionStorage.setItem('stayoraBooking', JSON.stringify(booking));
+          } catch (e) {}
+          window.location.href = 'booking-confirmation.html';
+        });
+      }
+
+      function render() {
+        renderSteps();
+        if (state.step === 1) renderStep1();
+        else if (state.step === 2) renderStep2();
+        else if (state.step === 3) renderStep3();
+        else if (state.step === 4) renderStep4();
+        renderSummary();
+      }
+
+      render();
+    });
+  </script>
+</body>
+</html>
